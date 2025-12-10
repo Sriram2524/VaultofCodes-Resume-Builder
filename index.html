@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Resume Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <style>
+        /* -----------------------------------------------------------
+           1. CSS VARIABLES
+        ----------------------------------------------------------- */
+        :root {
+            /* Brand Colors */
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+
+            /* Dark Theme Backgrounds */
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            
+            /* Text Colors */
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            /* Borders & Utility */
+            --border: #475569;
+            --success: #10b981;
+
+            /* Resume Preview (Light Theme) */
+            --res-bg: #ffffff;
+            --res-text-dark: #1f2937;
+            --res-text-gray: #6b7280;
+            --res-text-med: #374151;
+            --res-border: #e5e7eb;
+
+            /* Gradients */
+            --grad-bg: linear-gradient(135deg, #0f172a 0%, #1a1f3a 100%);
+            --grad-primary: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --grad-danger: linear-gradient(135deg, #ef4444, #dc2626);
+
+            /* Shadows */
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            --glow-primary: 0 0 0 3px rgba(99, 102, 241, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            background-image: var(--grad-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* -----------------------------------------------------------
+           2. LAYOUT
+        ----------------------------------------------------------- */
+        .app-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2.5rem;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle { color: var(--text-muted); font-size: 1.1rem; }
+
+        /* -----------------------------------------------------------
+           3. EDITOR SECTION (Dark Theme)
+        ----------------------------------------------------------- */
+        .editor-section {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            height: 85vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) var(--bg-card);
+        }
+
+        .editor-section h2 {
+            font-size: 1.25rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .form-group { margin-bottom: 15px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: var(--glow-primary);
+            background-color: #3b4d66;
+        }
+
+        .dynamic-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 20px;
+            padding-top: 40px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .dynamic-row { display: flex; gap: 15px; margin-bottom: 15px; }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 0.2s ease;
+            color: white;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px dashed var(--border);
+            color: var(--text-secondary);
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .btn-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--grad-danger);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .btn-print { 
+            background: var(--grad-primary); 
+            flex: 1; 
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4); 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-print:hover { filter: brightness(1.1); }
+
+        .btn-reset { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-secondary); }
+        .btn-reset:hover { background: var(--border); color: white; }
+
+        /* -----------------------------------------------------------
+           4. PREVIEW SECTION (Light Paper Theme)
+        ----------------------------------------------------------- */
+        .preview-wrapper { position: sticky; top: 20px; }
+
+        .resume-preview {
+            background-color: var(--res-bg);
+            color: var(--res-text-dark);
+            width: 100%;
+            min-height: 1000px;
+            /* 50px padding looks good on screen, but we will reduce it via JS for PDF */
+            padding: 50px; 
+            box-shadow: var(--shadow-lg);
+            border-radius: 4px;
+        }
+
+        .res-name {
+            font-family: 'Merriweather', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--res-text-dark);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        .res-contact {
+            margin-top: 10px;
+            color: var(--res-text-gray);
+            font-size: 0.95rem;
+            display: flex;
+            gap: 15px;
+        }
+
+        .res-section-title {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--res-border);
+            padding-bottom: 5px;
+            margin-top: 25px;
+        }
+
+        .res-item { margin-bottom: 15px; }
+        
+        .res-item-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--res-text-dark);
+        }
+
+        .res-item-sub { font-style: italic; color: var(--res-text-med); margin-bottom: 5px; }
+        .res-desc { color: var(--res-text-med); line-height: 1.6; font-size: 0.95rem; }
+
+        .skill-tag {
+            background: #e0e7ff;
+            color: var(--primary-dark);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin: 0 8px 8px 0;
+            border: 1px solid #c7d2fe;
+        }
+
+        .preview-section-wrapper.hidden { display: none !important; }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .app-container { grid-template-columns: 1fr; }
+            .editor-section { height: auto; max-height: 600px; margin-bottom: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Resume Architect</h1>
+        <p class="subtitle">Build a professional resume with our modern, dark-mode editor.</p>
+    </header>
+
+    <main class="app-container">
+        
+        <section class="editor-section">
+            <form id="resumeForm">
+                <h2>1. Personal Info</h2>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="nameInput" placeholder="e.g. Alex Morgan" oninput="updateResume()">
+                </div>
+                <div class="dynamic-row">
+                    <div style="flex:1">
+                        <label>Email</label>
+                        <input type="email" id="emailInput" placeholder="alex@example.com" oninput="updateResume()">
+                    </div>
+                    <div style="flex:1">
+                        <label>Phone</label>
+                        <input type="text" id="phoneInput" placeholder="+1 555 000 0000" oninput="updateResume()">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Professional Summary</label>
+                    <textarea id="summaryInput" placeholder="Briefly describe your career goals..." rows="4" oninput="updateResume()"></textarea>
+                </div>
+
+                <h2>2. Skills</h2>
+                <div class="form-group">
+                    <label>List your skills (comma separated)</label>
+                    <input type="text" id="skillsInput" placeholder="HTML, CSS, Project Management, Communication" oninput="updateResume()">
+                </div>
+
+                <h2>3. Experience</h2>
+                <div id="experienceList"></div>
+                <button type="button" class="btn btn-outline" onclick="addExperience()">+ Add Position</button>
+
+                <h2 style="margin-top: 30px;">4. Education</h2>
+                <div id="educationList"></div>
+                <button type="button" class="btn btn-outline" onclick="addEducation()">+ Add Education</button>
+
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-reset" onclick="resetForm()">Reset All</button>
+                    <button type="button" class="btn btn-print" onclick="downloadPDF()" id="downloadBtn">
+                        <span>Download PDF</span>
+                        <div class="spinner" id="btnSpinner"></div>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="preview-wrapper">
+            <div id="resumePreview" class="resume-preview">
+                
+                <div style="border-bottom: 2px solid var(--res-text-dark); padding-bottom: 25px; margin-bottom: 25px;">
+                    <div id="previewName" class="res-name">Your Name</div>
+                    <div class="res-contact">
+                        <span id="previewEmail">email@example.com</span>
+                        <span>•</span>
+                        <span id="previewPhone">123-456-7890</span>
+                    </div>
+                </div>
+
+                <div class="preview-section-wrapper" id="sec-profile">
+                    <div class="res-section-title">Professional Profile</div>
+                    <p id="previewSummary" class="res-desc">
+                        Your summary will appear here. Start typing in the dark editor panel to see your changes instantly.
+                    </p>
+                </div>
+
+                <div class="preview-section-wrapper" id="sec-skills">
+                    <div class="res-section-title">Core Skills</div>
+                    <div id="previewSkills"></div>
+                </div>
+
+                <div class="preview-section-wrapper" id="sec-experience">
+                    <div class="res-section-title">Professional Experience</div>
+                    <div id="previewExperience"></div>
+                </div>
+
+                <div class="preview-section-wrapper" id="sec-education">
+                    <div class="res-section-title">Education</div>
+                    <div id="previewEducation"></div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            addExperience(); 
+            addEducation(); 
+            updateResume(); 
+        });
+
+        /* --- PDF DOWNLOAD LOGIC (FIXED WHITE GAP) --- */
+        function downloadPDF() {
+            const element = document.getElementById('resumePreview');
+            const btn = document.getElementById('downloadBtn');
+            const spinner = document.getElementById('btnSpinner');
+
+            // 1. Show Loading State
+            btn.disabled = true;
+            spinner.style.display = 'block';
+
+            // 2. TEMPORARILY ADJUST STYLES TO REMOVE GAP
+            // We save the original padding/shadow so we can restore it after download
+            const originalPadding = element.style.padding;
+            const originalShadow = element.style.boxShadow;
+
+            // Set padding to almost zero (just 10px) to remove the big white gap at the top
+            element.style.padding = '10px 40px'; 
+            element.style.boxShadow = 'none'; // Remove shadow for clean print
+
+            // 3. Configuration for html2pdf
+            const opt = {
+                margin:       0,
+                filename:     'Resume.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0 }, // scrollY:0 prevents scroll offsets
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            // 4. Generate and Save
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restore original styles (so it looks good on screen again)
+                element.style.padding = originalPadding;
+                element.style.boxShadow = originalShadow;
+                
+                // Reset button state
+                btn.disabled = false;
+                spinner.style.display = 'none';
+            }).catch(err => {
+                alert("Error generating PDF: " + err);
+                // Restore styles even if error
+                element.style.padding = originalPadding;
+                element.style.boxShadow = originalShadow;
+                btn.disabled = false;
+                spinner.style.display = 'none';
+            });
+        }
+
+        /* --- Editor Logic --- */
+        function updateResume() {
+            // Static Fields
+            document.getElementById('previewName').textContent = document.getElementById('nameInput').value || 'Your Name';
+            document.getElementById('previewEmail').textContent = document.getElementById('emailInput').value || 'email@example.com';
+            document.getElementById('previewPhone').textContent = document.getElementById('phoneInput').value || '555-0123';
+            document.getElementById('previewSummary').textContent = document.getElementById('summaryInput').value || 'Start typing...';
+
+            // Skills
+            const skillsVal = document.getElementById('skillsInput').value;
+            const skillsContainer = document.getElementById('previewSkills');
+            skillsContainer.innerHTML = '';
+            if (skillsVal.trim()) {
+                document.getElementById('sec-skills').classList.remove('hidden');
+                skillsVal.split(',').forEach(skill => {
+                    if(skill.trim()) {
+                        const span = document.createElement('span');
+                        span.className = 'skill-tag';
+                        span.textContent = skill.trim();
+                        skillsContainer.appendChild(span);
+                    }
+                });
+            } else {
+                document.getElementById('sec-skills').classList.add('hidden');
+            }
+
+            // Experience
+            processDynamicSection('experienceList', 'previewExperience', 'sec-experience', (inputs) => `
+                <div class="res-item">
+                    <div class="res-item-header">
+                        <span>${inputs[0].value || 'Job Title'}</span>
+                        <span>${inputs[2].value || 'Date Range'}</span>
+                    </div>
+                    <div class="res-item-sub">${inputs[1].value || 'Company Name'}</div>
+                    <p class="res-desc">${inputs[3].value || 'Description...'}</p>
+                </div>
+            `);
+
+            // Education
+            processDynamicSection('educationList', 'previewEducation', 'sec-education', (inputs) => `
+                <div class="res-item">
+                    <div class="res-item-header">
+                        <span>${inputs[0].value || 'Degree'}</span>
+                        <span>${inputs[2].value || 'Year'}</span>
+                    </div>
+                    <div class="res-item-sub">${inputs[1].value || 'University'}</div>
+                </div>
+            `);
+        }
+
+        function processDynamicSection(sourceId, targetId, wrapperId, templateFn) {
+            const source = document.getElementById(sourceId);
+            const target = document.getElementById(targetId);
+            const wrapper = document.getElementById(wrapperId);
+            const items = source.querySelectorAll('.dynamic-item');
+            
+            let html = '';
+            if (items.length === 0) {
+                wrapper.classList.add('hidden');
+            } else {
+                wrapper.classList.remove('hidden');
+                items.forEach(item => {
+                    const inputs = item.querySelectorAll('input, textarea');
+                    if(inputs.length > 0) html += templateFn(inputs);
+                });
+            }
+            target.innerHTML = html;
+        }
+
+        function addExperience() {
+            appendItem('experienceList', `
+                <button type="button" class="btn-delete" onclick="removeItem(this)">Delete</button>
+                <div class="form-group"><input placeholder="Job Title" oninput="updateResume()"></div>
+                <div class="dynamic-row">
+                    <input placeholder="Company" style="flex:2" oninput="updateResume()">
+                    <input placeholder="Date Range" style="flex:1" oninput="updateResume()">
+                </div>
+                <textarea placeholder="Description..." rows="3" oninput="updateResume()"></textarea>
+            `);
+        }
+
+        function addEducation() {
+            appendItem('educationList', `
+                <button type="button" class="btn-delete" onclick="removeItem(this)">Delete</button>
+                <div class="form-group"><input placeholder="Degree" oninput="updateResume()"></div>
+                <div class="dynamic-row">
+                    <input placeholder="University" style="flex:2" oninput="updateResume()">
+                    <input placeholder="Year" style="flex:1" oninput="updateResume()">
+                </div>
+            `);
+        }
+
+        function appendItem(id, html) {
+            const div = document.createElement('div');
+            div.className = 'dynamic-item';
+            div.innerHTML = html;
+            document.getElementById(id).appendChild(div);
+            updateResume();
+        }
+
+        function removeItem(btn) {
+            if(confirm("Delete this item?")) {
+                btn.parentElement.remove();
+                updateResume();
+            }
+        }
+
+        function resetForm() {
+            if(confirm("Clear everything?")) {
+                document.getElementById('resumeForm').reset();
+                document.getElementById('experienceList').innerHTML = '';
+                document.getElementById('educationList').innerHTML = '';
+                addExperience();
+                addEducation();
+                updateResume();
+            }
+        }
+    </script>
+</body>
+</html>
